@@ -174,7 +174,7 @@ def main():
     data["subtitle"] = "全部应用直接从 GitHub 拉取，自行维护"
     data["description"] = "ucoooa 自行维护的 SideStore 订阅源（AltStore 格式）：每个应用直接从其 GitHub 仓库的最新 release 拉取，有多个商店分包时取 SideStore 版，不再依赖其他订阅源。每天自动检查更新。"
     data["website"] = "https://github.com/ucoooa/Sidestore-source"
-    data["iconURL"] = "https://avatars.githubusercontent.com/u/364459009"
+    data["iconURL"] = "https://raw.githubusercontent.com/ucoooa/Sidestore-source/main/icon.jpg"
     updated, unchanged, skipped = [], [], []
     for app in data["apps"]:
         try:
