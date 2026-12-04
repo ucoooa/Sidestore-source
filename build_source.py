@@ -60,6 +60,14 @@ def strip_version(name):
 
 
 def pick_asset(assets, current_asset):
+    """Pick the .ipa that follows the original choice.
+    1. Same filename shape as the currently used asset (version stripped).
+    2. If the old asset was the plain build and the new release splits it
+       into per-store builds, take the AltStore one: this is an AltStore
+       source, so it follows the original's distribution channel.
+    3. Otherwise the most similar name, when it is clearly the best match.
+    """
+    import difflib
     ipas = [a for a in assets if a["name"].lower().endswith(".ipa")]
     if not ipas:
         return None, "release has no .ipa asset"
@@ -67,10 +75,17 @@ def pick_asset(assets, current_asset):
         return ipas[0], None
     want = strip_version(current_asset or "")
     matches = [a for a in ipas if strip_version(a["name"]) == want]
-    if len(matches) == 1:
-        return matches[0], None
     if matches:
         return matches[0], None
+    altstore = [a for a in ipas if "altstore" in a["name"].lower()]
+    if len(altstore) == 1:
+        return altstore[0], None
+    scored = sorted(
+        ((difflib.SequenceMatcher(None, want, strip_version(a["name"])).ratio(), a)
+         for a in ipas),
+        key=lambda t: t[0], reverse=True)
+    if scored[0][0] >= 0.75 and (len(scored) == 1 or scored[0][0] - scored[1][0] >= 0.1):
+        return scored[0][1], None
     return None, f"{len(ipas)} .ipa assets, none matches current pattern '{current_asset}'"
 
 
