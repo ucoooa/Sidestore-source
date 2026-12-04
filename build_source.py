@@ -59,12 +59,20 @@ def strip_version(name):
     return n.lower()
 
 
+def store_neutral(name):
+    """Same as strip_version, but AltStore/SideStore/GitHub store markers
+    are treated as the same slot, so a SideStore build matches the shape
+    of an AltStore build of the same app."""
+    return re.sub(r"altstore|sidestore|github", "store", strip_version(name))
+
+
 def pick_asset(assets, current_asset):
     """Pick the .ipa that follows the original choice.
-    1. Same filename shape as the currently used asset (version stripped).
+    1. Same filename shape as the currently used asset (version stripped,
+       store markers treated as the same slot); when several shapes match,
+       take the SideStore build: Tina uses SideStore.
     2. If the old asset was the plain build and the new release splits it
-       into per-store builds, take the AltStore one: this is an AltStore
-       source, so it follows the original's distribution channel.
+       into per-store builds, take the SideStore one.
     3. Otherwise the most similar name, when it is clearly the best match.
     """
     import difflib
@@ -73,15 +81,16 @@ def pick_asset(assets, current_asset):
         return None, "release has no .ipa asset"
     if len(ipas) == 1:
         return ipas[0], None
-    want = strip_version(current_asset or "")
-    matches = [a for a in ipas if strip_version(a["name"]) == want]
+    want = store_neutral(current_asset or "")
+    matches = [a for a in ipas if store_neutral(a["name"]) == want]
     if matches:
-        return matches[0], None
-    altstore = [a for a in ipas if "altstore" in a["name"].lower()]
-    if len(altstore) == 1:
-        return altstore[0], None
+        side = [a for a in matches if "sidestore" in a["name"].lower()]
+        return (side[0] if side else matches[0]), None
+    side = [a for a in ipas if "sidestore" in a["name"].lower()]
+    if len(side) == 1:
+        return side[0], None
     scored = sorted(
-        ((difflib.SequenceMatcher(None, want, strip_version(a["name"])).ratio(), a)
+        ((difflib.SequenceMatcher(None, want, store_neutral(a["name"])).ratio(), a)
          for a in ipas),
         key=lambda t: t[0], reverse=True)
     if scored[0][0] >= 0.75 and (len(scored) == 1 or scored[0][0] - scored[1][0] >= 0.1):
@@ -112,12 +121,27 @@ def update_app(app):
     if tag_version is None:
         return False, f"unparsable tag {rel.get('tag_name')!r}"
     current, _ = parse_version((app.get("versions") or [{}])[0].get("version"))
-    if current is not None and tag_version <= current:
-        return False, "already latest"
-    current_asset = url.rsplit("/", 1)[-1] if "/" in url else ""
+    # URL-decode: upstream URLs sometimes percent-encode '+' as %2B, so
+    # compare against the real asset name to avoid switching to the same file.
+    from urllib.parse import unquote
+    current_asset = unquote(url.rsplit("/", 1)[-1]) if "/" in url else ""
     asset, err = pick_asset(rel.get("assets") or [], current_asset)
     if asset is None:
         return False, err
+    if current is not None and tag_version <= current:
+        # Same version, but the picked file may have changed (e.g. the
+        # original used an AltStore build and this source now wants the
+        # SideStore build): swap the file in place, no new version entry.
+        if tag_version == current and asset["name"] != current_asset:
+            prev = (app.get("versions") or [{}])[0]
+            new_url = re.sub(r"/releases/download/[^/]+/[^/]+$",
+                             f"/releases/download/{rel['tag_name']}/{asset['name']}", url)
+            prev["downloadURL"] = new_url
+            prev["size"] = asset["size"]
+            app["downloadURL"] = new_url
+            app["size"] = asset["size"]
+            return True, f"same version {prev.get('version')}, file switched to {asset['name']}"
+        return False, "already latest"
     body = (rel.get("body") or "").strip()
     prev = (app.get("versions") or [{}])[0]
     new_url = re.sub(r"/releases/download/[^/]+/[^/]+$",
@@ -148,7 +172,7 @@ def main():
     data["name"] = "ucoooa IPA"
     data["identifier"] = "com.ucoooa.app.source"
     data["subtitle"] = "全部应用直接从 GitHub 拉取，自行维护"
-    data["description"] = "ucoooa 自行维护的 AltStore 订阅源：每个应用直接从其 GitHub 仓库的最新 release 拉取，不再依赖其他订阅源。每天自动检查更新。"
+    data["description"] = "ucoooa 自行维护的 SideStore 订阅源（AltStore 格式）：每个应用直接从其 GitHub 仓库的最新 release 拉取，有多个商店分包时取 SideStore 版，不再依赖其他订阅源。每天自动检查更新。"
     data["website"] = "https://github.com/ucoooa/altstore-sources"
     updated, unchanged, skipped = [], [], []
     for app in data["apps"]:
