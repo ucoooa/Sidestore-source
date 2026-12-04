@@ -1,4 +1,5 @@
 {
+  "iconURL": "https://raw.githubusercontent.com/ucoooa/Sidestore-source/main/icon.jpg",
   "name": "ucoooa IPA",
   "identifier": "com.ucoooa.app.source",
   "subtitle": "全部应用直接从 GitHub 拉取，自行维护",
@@ -5770,6 +5771,5 @@
       "notify": true,
       "url": "https://github.com/Mac-XK/KMusic/releases/tag/歌一刀2.3.0"
     }
-  ],
-  "iconURL": "https://cdn.jsdelivr.net/gh/ucoooa/Sidestore-source@main/icon.jpg"
+  ]
 }
