@@ -1,7 +1,7 @@
 # altstore-sources
 
-ucoooa 自行维护的 AltStore 订阅源：每个应用直接从其 GitHub 仓库的最新
-release 拉取，不依赖其他订阅源，每天自动检查更新。
+ucoooa 自行维护的 SideStore 订阅源（AltStore 格式）：每个应用直接从其 GitHub 仓库的最新
+release 拉取，有多个商店分包时取 SideStore 版，不依赖其他订阅源，每天自动检查更新。
 
 ## 订阅地址
 
