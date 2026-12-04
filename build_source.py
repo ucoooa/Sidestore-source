@@ -175,7 +175,10 @@ def main():
     data["description"] = "ucoooa 自行维护的 SideStore 订阅源（AltStore 格式）：每个应用直接从其 GitHub 仓库的最新 release 拉取，有多个商店分包时取 SideStore 版，不再依赖其他订阅源。每天自动检查更新。"
     data["website"] = "https://github.com/ucoooa/Sidestore-source"
     data["iconURL"] = "https://raw.githubusercontent.com/ucoooa/Sidestore-source/main/icon.jpg"
-    data = {"iconURL": data.pop("iconURL"), **data}
+    order = ["name", "identifier", "subtitle", "description", "iconURL", "website", "apps", "news"]
+    ordered = {k: data[k] for k in order if k in data}
+    ordered.update({k: v for k, v in data.items() if k not in order})
+    data = ordered
     updated, unchanged, skipped = [], [], []
     for app in data["apps"]:
         try:
