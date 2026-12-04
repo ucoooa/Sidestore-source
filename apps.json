@@ -16,7 +16,7 @@
           "version": "1.0.0",
           "date": "2026-12-01",
           "localizedDescription": "Gestalt v1.0.0 — 首个正式版本。\r\n\r\n- 精简版 MobileGestalt 配置工具\r\n- 真机生效核验：原机备份、当前配置、MGCopyAnswer 真机值三源对比\r\n- 地区与功能准入：目标地区（美国 / 日本 / 台湾 / 香港 / 新加坡 / 英国 / 德国）、修改模式、监管型号\r\n- 双备份 + 一键恢复（SHA-256 校验）\r\n- 支持 iOS / iPadOS 27.0–27.2.1 与 27.3 beta 1；27.3 beta 2 已封堵 worse_query\r\n\r\n未签名 IPA，需自行签名后通过 AltStore / SideStore / LiveContainer 安装。",
-          "downloadURL": "https://github.com/ucuw/Gestalt/releases/download/v1.0.0/Gestalt_v1.0.0.ipa",
+          "downloadURL": "https://github.com/ucoooa/Gestalt/releases/download/v1.0.0/Gestalt_v1.0.0.ipa",
           "size": 749683,
           "buildVersion": "1",
           "minOSVersion": "26.0"
@@ -25,7 +25,7 @@
       "version": "1.0.0",
       "versionDate": "2026-12-01T20:08:40Z",
       "versionDescription": "Gestalt v1.0.0 — 首个正式版本。\r\n\r\n- 精简版 MobileGestalt 配置工具\r\n- 真机生效核验：原机备份、当前配置、MGCopyAnswer 真机值三源对比\r\n- 地区与功能准入：目标地区（美国 / 日本 / 台湾 / 香港 / 新加坡 / 英国 / 德国）、修改模式、监管型号\r\n- 双备份 + 一键恢复（SHA-256 校验）\r\n- 支持 iOS / iPadOS 27.0–27.2.1 与 27.3 beta 1；27.3 beta 2 已封堵 worse_query\r\n\r\n未签名 IPA，需自行签名后通过 AltStore / SideStore / LiveContainer 安装。",
-      "downloadURL": "https://github.com/ucuw/Gestalt/releases/download/v1.0.0/Gestalt_v1.0.0.ipa",
+      "downloadURL": "https://github.com/ucoooa/Gestalt/releases/download/v1.0.0/Gestalt_v1.0.0.ipa",
       "size": 749683,
       "iconURL": "https://raw.githubusercontent.com/ucuw/Gestalt/main/PreviewIcon.png",
       "minOSVersion": "26.0"
@@ -300,7 +300,7 @@
           "version": "1.0.7",
           "date": "2026-11-30",
           "localizedDescription": "",
-          "downloadURL": "https://github.com/ucuw/Reloc/releases/download/v1.0.7/Reloc_1.0.7.ipa",
+          "downloadURL": "https://github.com/ucoooa/Reloc/releases/download/v1.0.7/Reloc_1.0.7.ipa",
           "size": 4749498,
           "buildVersion": "8",
           "minOSVersion": "16.0"
@@ -309,7 +309,7 @@
       "version": "1.0.7",
       "versionDate": "2026-11-30T08:41:02Z",
       "versionDescription": "",
-      "downloadURL": "https://github.com/ucuw/Reloc/releases/download/v1.0.7/Reloc_1.0.7.ipa",
+      "downloadURL": "https://github.com/ucoooa/Reloc/releases/download/v1.0.7/Reloc_1.0.7.ipa",
       "size": 4749498,
       "iconURL": "https://raw.githubusercontent.com/ucuw/Reloc/main/docs/icon.png",
       "minOSVersion": "16.0"
