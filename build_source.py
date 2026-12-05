@@ -21,6 +21,15 @@ import urllib.error
 APPS_PATH = "apps.json"
 VERSION_RE = re.compile(r"^v?(\d+(?:\.\d+){0,3})")
 
+# Apps that track a nightly/prerelease build instead of the latest stable
+# release. Maps bundleIdentifier -> (owner, repo, tag, asset filename).
+# The version is read from the downloaded IPA itself, because the nightly
+# tag ("nightly") carries no version number — and the IPA is exactly what
+# SideStore verifies against, so the two can never drift apart.
+NIGHTLY_APPS = {
+    "com.kdt.livecontainer": ("LiveContainer", "LiveContainer", "nightly", "LiveContainer.ipa"),
+}
+
 
 def gh_get(path):
     url = f"https://api.github.com{path}"
@@ -108,8 +117,78 @@ def repo_from_url(url):
     return (m.group(1), m.group(2)) if m else (None, None)
 
 
+def read_ipa_version(data):
+    """Read CFBundleShortVersionString from IPA bytes. Returns version string or None."""
+    import io
+    import plistlib
+    import zipfile
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            names = [n for n in z.namelist() if n.endswith(".app/Info.plist")]
+            if not names:
+                return None
+            info = plistlib.loads(z.read(names[0]))
+            return info.get("CFBundleShortVersionString")
+    except Exception:
+        return None
+
+
+def download(url):
+    """Download bytes from a URL (no auth). Returns bytes or None."""
+    req = urllib.request.Request(url, method="GET")
+    req.add_header("User-Agent", "ucoooa-source-updater")
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            return resp.read()
+    except Exception:
+        return None
+
+
+def update_nightly_app(app, owner, repo, tag, asset_name):
+    """Update an app that tracks a nightly release. Returns (changed, reason)."""
+    status, rel = gh_get(f"/repos/{owner}/{repo}/releases/tags/{tag}")
+    if status != 200:
+        return False, f"github api {status}"
+    url = latest_download_url(app)
+    data = download(url)
+    if data is None:
+        return False, f"failed to download {url}"
+    version = read_ipa_version(data)
+    if not version:
+        return False, "could not read version from downloaded IPA"
+    new_version, _ = parse_version(version)
+    if new_version is None:
+        return False, f"unparsable IPA version {version!r}"
+    current, _ = parse_version((app.get("versions") or [{}])[0].get("version"))
+    if current is not None and new_version <= current:
+        return False, "already latest"
+    prev = (app.get("versions") or [{}])[0]
+    body = (rel.get("body") or "").strip()
+    entry = {
+        "version": version,
+        "date": rel.get("published_at"),
+        "localizedDescription": body[:4000] if body else prev.get("localizedDescription"),
+        "downloadURL": url,
+        "size": len(data),
+        "minOSVersion": prev.get("minOSVersion"),
+    }
+    if prev.get("buildVersion"):
+        entry["buildVersion"] = prev.get("buildVersion")
+    app["versions"] = [entry] + (app.get("versions") or [])
+    app["version"] = entry["version"]
+    app["versionDate"] = entry["date"]
+    app["versionDescription"] = entry["localizedDescription"]
+    app["downloadURL"] = entry["downloadURL"]
+    app["size"] = entry["size"]
+    app["minOSVersion"] = entry["minOSVersion"]
+    return True, f"{prev.get('version')} -> {entry['version']} (nightly)"
+
+
 def update_app(app):
     """Returns (changed, reason). Mutates app in place on change."""
+    nightly = NIGHTLY_APPS.get(app.get("bundleIdentifier") or "")
+    if nightly:
+        return update_nightly_app(app, *nightly)
     url = latest_download_url(app)
     owner, repo = repo_from_url(url)
     if not owner:
